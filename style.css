@@ -1,0 +1,617 @@
+/* ==========================================================================
+   SPINWHEEL APPLICATION - STYLESHEET
+   Professional modern UI design system, light mode theme & animations
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CSS Custom Properties / Design Tokens
+   -------------------------------------------------------------------------- */
+:root {
+    --font-primary: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    
+    /* Color Palette */
+    --bg-main: #f8fafc;
+    --bg-card: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    
+    --border-light: #e2e8f0;
+    --border-accent: #cbd5e1;
+    
+    --brand-primary: #0f172a;
+    --brand-primary-hover: #1e293b;
+    --brand-accent: #3b82f6;
+    --brand-accent-glow: rgba(59, 130, 246, 0.25);
+    
+    --success-bg: #ecfdf5;
+    --success-text: #047857;
+    --success-border: #a7f3d0;
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 12px 32px -4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    --shadow-wheel: 0 24px 48px -12px rgba(15, 23, 42, 0.18), 0 0 0 12px #ffffff, 0 0 0 14px #e2e8f0;
+    
+    /* Transitions */
+    --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset & General Setup
+   -------------------------------------------------------------------------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.5;
+}
+
+.app-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   3. Header Section
+   -------------------------------------------------------------------------- */
+.app-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.brand-title {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    line-height: 1.1;
+    margin-bottom: 0.25rem;
+    background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-tagline {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   4. Main Content Layout
+   -------------------------------------------------------------------------- */
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 3rem;
+    align-items: start;
+    flex: 1;
+}
+
+@media (max-width: 1024px) {
+    .main-content {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   5. Wheel Stage (Left / Center)
+   -------------------------------------------------------------------------- */
+.wheel-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.wheel-outer-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 580px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto 2.5rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Top Selection Pointer */
+.pointer-container {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.25));
+    transition: transform var(--transition-fast);
+}
+
+.pointer-arrow {
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 36px solid #0f172a;
+    border-radius: 4px;
+}
+
+.pointer-pin {
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border: 4px solid #0f172a;
+    border-radius: 50%;
+    margin-top: -34px;
+}
+
+/* Pointer tick animation trigger */
+.pointer-container.tick {
+    animation: pointerBump 0.12s ease-in-out;
+}
+
+@keyframes pointerBump {
+    0% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-6px) scale(1.05); }
+    100% { transform: translateX(-50%) translateY(0); }
+}
+
+/* Canvas Container */
+.canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: var(--shadow-wheel);
+    background: #ffffff;
+    overflow: hidden;
+}
+
+#wheelCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* Center Chrome Hub */
+.center-hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 16%;
+    height: 16%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.8), 0 8px 16px rgba(15, 23, 42, 0.2), 0 0 0 6px #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.hub-inner {
+    width: 65%;
+    height: 65%;
+    background: #0f172a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.2rem;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.hub-icon {
+    font-size: 1rem;
+    color: #fbbf24;
+}
+
+/* --------------------------------------------------------------------------
+   6. Rotate Button Area
+   -------------------------------------------------------------------------- */
+.controls-area {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-primary);
+    font-weight: 800;
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    user-select: none;
+    outline: none;
+}
+
+.btn:focus-visible {
+    box-shadow: 0 0 0 4px var(--brand-accent-glow);
+}
+
+.btn-rotate {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 1.25rem;
+    letter-spacing: 0.1em;
+    padding: 1.125rem 3.5rem;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3), 0 4px 6px -2px rgba(15, 23, 42, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-rotate:hover:not(:disabled) {
+    background: #1e293b;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 14px 30px -5px rgba(15, 23, 42, 0.4), 0 6px 12px -2px rgba(15, 23, 42, 0.15);
+}
+
+.btn-rotate:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.3);
+}
+
+.btn-rotate:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Dashboard Panel (Right Side)
+   -------------------------------------------------------------------------- */
+.dashboard-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+    transition: box-shadow var(--transition-normal);
+}
+
+/* Selected Result Card */
+.result-card {
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid var(--border-light);
+    padding: 2rem 1.5rem;
+}
+
+.card-subtitle {
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.selected-display {
+    min-height: 5.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+}
+
+.number-value {
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text-primary);
+    transition: all var(--transition-bounce);
+}
+
+.number-value.pop-animate {
+    animation: popScale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color: #2563eb;
+    text-shadow: 0 4px 20px rgba(37, 99, 235, 0.25);
+}
+
+@keyframes popScale {
+    0% { transform: scale(0.4); opacity: 0; }
+    70% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+.result-status {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Stats Counter Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 1rem;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.stat-total {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.highlight-remaining {
+    color: #2563eb;
+}
+
+/* Completion Banner */
+.completion-banner {
+    background: var(--success-bg);
+    border: 1.5px solid var(--success-border);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--success-text);
+    animation: fadeIn 0.4s ease-out;
+}
+
+.completion-icon {
+    font-size: 2rem;
+}
+
+.completion-text strong {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+}
+
+.completion-text p {
+    font-size: 0.875rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Spin History Card */
+.history-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.history-header h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.sound-toggle {
+    background: transparent;
+    border: 1px solid var(--border-light);
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background var(--transition-fast);
+}
+
+.sound-toggle:hover {
+    background: var(--bg-main);
+}
+
+.history-list-wrapper {
+    min-height: 72px;
+    max-height: 180px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+/* Custom Scrollbar */
+.history-list-wrapper::-webkit-scrollbar {
+    width: 5px;
+}
+.history-list-wrapper::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+}
+.history-list-wrapper::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.history-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.empty-history {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.history-chip-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    animation: slideIn 0.3s ease-out;
+}
+
+.history-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    background: #f1f5f9;
+    border: 1px solid var(--border-light);
+    border-radius: 0.6rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+}
+
+.history-chip.latest {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+}
+
+.history-arrow {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* Reset Button */
+.reset-area {
+    margin-top: 0.5rem;
+}
+
+.btn-reset {
+    width: 100%;
+    background: #ffffff;
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border-accent);
+    padding: 0.875rem 1.5rem;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    gap: 0.6rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-reset:hover {
+    background: #f1f5f9;
+    color: var(--text-primary);
+    border-color: #94a3b8;
+}
+
+.btn-reset:active {
+    background: #e2e8f0;
+}
+
+/* --------------------------------------------------------------------------
+   8. Footer
+   -------------------------------------------------------------------------- */
+.app-footer {
+    margin-top: 3rem;
+    text-align: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   9. Keyframe Animations
+   -------------------------------------------------------------------------- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* --------------------------------------------------------------------------
+   10. Mobile Responsiveness
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+    .app-container {
+        padding: 1.25rem 1rem;
+    }
+    
+    .brand-title {
+        font-size: 2.25rem;
+    }
+    
+    .brand-tagline {
+        font-size: 0.95rem;
+    }
+    
+    .wheel-outer-wrapper {
+        max-width: 92vw;
+        margin-bottom: 1.75rem;
+    }
+    
+    .btn-rotate {
+        width: 100%;
+        padding: 1rem 2rem;
+        font-size: 1.125rem;
+    }
+    
+    .number-value {
+        font-size: 3.5rem;
+    }
+}
